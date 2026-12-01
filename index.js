@@ -810,21 +810,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 5727976: ($0, $1) => {
+ 5727992: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 5728050: () => {
+ 5728066: () => {
   if (window.__awInit) window.__awInit();
  },
- 5728094: ($0, $1) => {
+ 5728110: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 5728152: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 5728220: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 5728312: ($0, $1, $2) => {
+ 5728168: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 5728236: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 5728328: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 5728376: $0 => {
+ 5728392: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
