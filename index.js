@@ -716,7 +716,7 @@ var dataURIPrefix = "data:application/octet-stream;base64,";
 
 var wasmBinaryFile;
 
-wasmBinaryFile = "index.wasm?v=ctor";
+wasmBinaryFile = "index.wasm?v=ctor2";
 
 if (!isDataURI(wasmBinaryFile)) {
  wasmBinaryFile = locateFile(wasmBinaryFile);
@@ -810,21 +810,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 5727992: ($0, $1) => {
+ 5728024: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 5728066: () => {
+ 5728098: () => {
   if (window.__awInit) window.__awInit();
  },
- 5728110: ($0, $1) => {
+ 5728142: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 5728168: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 5728236: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 5728328: ($0, $1, $2) => {
+ 5728200: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 5728268: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 5728360: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 5728392: $0 => {
+ 5728424: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
