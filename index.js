@@ -319,9 +319,9 @@ Module.expectedDataFileDownloads++;
   }, {
    "filename": "/libil2cpp.img",
    "start": 192494267,
-   "end": 237648571
+   "end": 252197563
   } ],
-  "remote_package_size": 237648571
+  "remote_package_size": 252197563
  });
 })();
 
@@ -697,7 +697,7 @@ var dataURIPrefix = "data:application/octet-stream;base64,";
 
 var wasmBinaryFile;
 
-wasmBinaryFile = "index.wasm?v=ctor4";
+wasmBinaryFile = "index.wasm?v=ctor5";
 
 if (!isDataURI(wasmBinaryFile)) {
  wasmBinaryFile = locateFile(wasmBinaryFile);
@@ -791,21 +791,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 5728040: ($0, $1) => {
+ 7769864: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 5728114: () => {
+ 7769938: () => {
   if (window.__awInit) window.__awInit();
  },
- 5728158: ($0, $1) => {
+ 7769982: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 5728216: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 5728284: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 5728376: ($0, $1, $2) => {
+ 7770040: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 7770108: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 7770200: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 5728440: $0 => {
+ 7770264: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
@@ -3891,8 +3891,20 @@ function ___syscall_renameat(olddirfd, oldpath, newdirfd, newpath) {
  }
 }
 
+function ___syscall_rmdir(path) {
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 1, path);
+ try {
+  path = SYSCALLS.getStr(path);
+  FS.rmdir(path);
+  return 0;
+ } catch (e) {
+  if (typeof FS == "undefined" || !(e.name === "ErrnoError")) throw e;
+  return -e.errno;
+ }
+}
+
 function ___syscall_stat64(path, buf) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 1, path, buf);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 1, path, buf);
  try {
   path = SYSCALLS.getStr(path);
   return SYSCALLS.doStat(FS.stat, path, buf);
@@ -3903,7 +3915,7 @@ function ___syscall_stat64(path, buf) {
 }
 
 function ___syscall_symlink(target, linkpath) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 1, target, linkpath);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 1, target, linkpath);
  try {
   target = SYSCALLS.getStr(target);
   linkpath = SYSCALLS.getStr(linkpath);
@@ -3916,7 +3928,7 @@ function ___syscall_symlink(target, linkpath) {
 }
 
 function ___syscall_unlinkat(dirfd, path, flags) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(14, 1, dirfd, path, flags);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 1, dirfd, path, flags);
  try {
   path = SYSCALLS.getStr(path);
   path = SYSCALLS.calculateAt(dirfd, path);
@@ -4830,7 +4842,7 @@ var _emscripten_exit_with_live_runtime = () => {
 };
 
 function _emscripten_get_device_pixel_ratio() {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 1);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 1);
  return (typeof devicePixelRatio == "number" && devicePixelRatio) || 1;
 }
 
@@ -4974,7 +4986,7 @@ var getBoundingClientRect = e => specialHTMLTargets.indexOf(e) < 0 ? e.getBoundi
 };
 
 function _emscripten_get_element_css_size(target, width, height) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 1, target, width, height);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 1, target, width, height);
  target = findEventTarget(target);
  if (!target) return -4;
  var rect = getBoundingClientRect(target);
@@ -5041,7 +5053,7 @@ var setCanvasElementSizeCallingThread = (target, width, height) => {
 };
 
 function setCanvasElementSizeMainThread(target, width, height) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 1, target, width, height);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 1, target, width, height);
  return setCanvasElementSizeCallingThread(target, width, height);
 }
 
@@ -5294,7 +5306,7 @@ var stringToAscii = (str, buffer) => {
 };
 
 var _environ_get = function(__environ, environ_buf) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 1, __environ, environ_buf);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 1, __environ, environ_buf);
  var bufSize = 0;
  getEnvStrings().forEach((string, i) => {
   var ptr = environ_buf + bufSize;
@@ -5306,7 +5318,7 @@ var _environ_get = function(__environ, environ_buf) {
 };
 
 var _environ_sizes_get = function(penviron_count, penviron_buf_size) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(19, 1, penviron_count, penviron_buf_size);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 1, penviron_count, penviron_buf_size);
  var strings = getEnvStrings();
  GROWABLE_HEAP_U32()[((penviron_count) >> 2)] = strings.length;
  var bufSize = 0;
@@ -5316,7 +5328,7 @@ var _environ_sizes_get = function(penviron_count, penviron_buf_size) {
 };
 
 function _fd_close(fd) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 1, fd);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(21, 1, fd);
  try {
   var stream = SYSCALLS.getStreamFromFD(fd);
   FS.close(stream);
@@ -5345,7 +5357,7 @@ function _fd_close(fd) {
 };
 
 function _fd_read(fd, iov, iovcnt, pnum) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(21, 1, fd, iov, iovcnt, pnum);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(22, 1, fd, iov, iovcnt, pnum);
  try {
   var stream = SYSCALLS.getStreamFromFD(fd);
   var num = doReadv(stream, iov, iovcnt);
@@ -5358,7 +5370,7 @@ function _fd_read(fd, iov, iovcnt, pnum) {
 }
 
 function _fd_seek(fd, offset_low, offset_high, whence, newOffset) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(22, 1, fd, offset_low, offset_high, whence, newOffset);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(23, 1, fd, offset_low, offset_high, whence, newOffset);
  var offset = convertI32PairToI53Checked(offset_low, offset_high);
  try {
   if (isNaN(offset)) return 61;
@@ -5391,7 +5403,7 @@ function _fd_seek(fd, offset_low, offset_high, whence, newOffset) {
 };
 
 function _fd_write(fd, iov, iovcnt, pnum) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(23, 1, fd, iov, iovcnt, pnum);
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(24, 1, fd, iov, iovcnt, pnum);
  try {
   var stream = SYSCALLS.getStreamFromFD(fd);
   var num = doWritev(stream, iov, iovcnt);
@@ -5402,6 +5414,178 @@ function _fd_write(fd, iov, iovcnt, pnum) {
   return e.errno;
  }
 }
+
+/** @suppress {duplicate } */ var _glBindVertexArray = vao => {
+ GLctx.bindVertexArray(GL.vaos[vao]);
+};
+
+var _glBindVertexArrayOES = _glBindVertexArray;
+
+var _glBufferSubData = (target, offset, size, data) => {
+ GLctx.bufferSubData(target, offset, GROWABLE_HEAP_U8().subarray(data, data + size));
+};
+
+/** @suppress {duplicate } */ var _glDeleteVertexArrays = (n, vaos) => {
+ for (var i = 0; i < n; i++) {
+  var id = GROWABLE_HEAP_I32()[(((vaos) + (i * 4)) >> 2)];
+  GLctx.deleteVertexArray(GL.vaos[id]);
+  GL.vaos[id] = null;
+ }
+};
+
+var _glDeleteVertexArraysOES = _glDeleteVertexArrays;
+
+var __glGenObject = (n, buffers, createFunction, objectTable) => {
+ for (var i = 0; i < n; i++) {
+  var buffer = GLctx[createFunction]();
+  var id = buffer && GL.getNewId(objectTable);
+  if (buffer) {
+   buffer.name = id;
+   objectTable[id] = buffer;
+  } else {
+   GL.recordError(1282);
+  }
+  GROWABLE_HEAP_I32()[(((buffers) + (i * 4)) >> 2)] = id;
+ }
+};
+
+/** @suppress {duplicate } */ function _glGenVertexArrays(n, arrays) {
+ __glGenObject(n, arrays, "createVertexArray", GL.vaos);
+}
+
+var _glGenVertexArraysOES = _glGenVertexArrays;
+
+var writeI53ToI64 = (ptr, num) => {
+ GROWABLE_HEAP_U32()[((ptr) >> 2)] = num;
+ var lower = GROWABLE_HEAP_U32()[((ptr) >> 2)];
+ GROWABLE_HEAP_U32()[(((ptr) + (4)) >> 2)] = (num - lower) / 4294967296;
+};
+
+var emscriptenWebGLGet = (name_, p, type) => {
+ if (!p) {
+  GL.recordError(1281);
+  /* GL_INVALID_VALUE */ return;
+ }
+ var ret = undefined;
+ switch (name_) {
+ case 36346:
+  ret = 1;
+  break;
+
+ case 36344:
+  if (type != 0 && type != 1) {
+   GL.recordError(1280);
+  }
+  return;
+
+ case 36345:
+  ret = 0;
+  break;
+
+ case 34466:
+  var formats = GLctx.getParameter(34467);
+  /*GL_COMPRESSED_TEXTURE_FORMATS*/ ret = formats ? formats.length : 0;
+  break;
+ }
+ if (ret === undefined) {
+  var result = GLctx.getParameter(name_);
+  switch (typeof result) {
+  case "number":
+   ret = result;
+   break;
+
+  case "boolean":
+   ret = result ? 1 : 0;
+   break;
+
+  case "string":
+   GL.recordError(1280);
+   return;
+
+  case "object":
+   if (result === null) {
+    switch (name_) {
+    case 34964:
+    case 35725:
+    case 34965:
+    case 36006:
+    case 36007:
+    case 32873:
+    case 34229:
+    case 34068:
+     {
+      ret = 0;
+      break;
+     }
+
+    default:
+     {
+      GL.recordError(1280);
+      return;
+     }
+    }
+   } else if (result instanceof Float32Array || result instanceof Uint32Array || result instanceof Int32Array || result instanceof Array) {
+    for (var i = 0; i < result.length; ++i) {
+     switch (type) {
+     case 0:
+      GROWABLE_HEAP_I32()[(((p) + (i * 4)) >> 2)] = result[i];
+      break;
+
+     case 2:
+      GROWABLE_HEAP_F32()[(((p) + (i * 4)) >> 2)] = result[i];
+      break;
+
+     case 4:
+      GROWABLE_HEAP_I8()[(((p) + (i)) >> 0)] = result[i] ? 1 : 0;
+      break;
+     }
+    }
+    return;
+   } else {
+    try {
+     ret = result.name | 0;
+    } catch (e) {
+     GL.recordError(1280);
+     err(`GL_INVALID_ENUM in glGet${type}v: Unknown object returned from WebGL getParameter(${name_})! (error: ${e})`);
+     return;
+    }
+   }
+   break;
+
+  default:
+   GL.recordError(1280);
+   err(`GL_INVALID_ENUM in glGet${type}v: Native code calling glGet${type}v(${name_}) and it returns ${result} of type ${typeof (result)}!`);
+   return;
+  }
+ }
+ switch (type) {
+ case 1:
+  writeI53ToI64(p, ret);
+  break;
+
+ case 0:
+  GROWABLE_HEAP_I32()[((p) >> 2)] = ret;
+  break;
+
+ case 2:
+  GROWABLE_HEAP_F32()[((p) >> 2)] = ret;
+  break;
+
+ case 4:
+  GROWABLE_HEAP_I8()[((p) >> 0)] = ret ? 1 : 0;
+  break;
+ }
+};
+
+var _glGetIntegerv = (name_, p) => emscriptenWebGLGet(name_, p, 0);
+
+/** @suppress {duplicate } */ var _glIsVertexArray = array => {
+ var vao = GL.vaos[array];
+ if (!vao) return 0;
+ return GLctx.isVertexArray(vao);
+};
+
+var _glIsVertexArrayOES = _glIsVertexArray;
 
 var arraySum = (array, index) => {
  var sum = 0;
@@ -5788,7 +5972,7 @@ var preloadedAudios = {};
 
 var GLctx;
 
-var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_renameat, ___syscall_stat64, ___syscall_symlink, ___syscall_unlinkat, _emscripten_get_device_pixel_ratio, _emscripten_get_element_css_size, setCanvasElementSizeMainThread, _environ_get, _environ_sizes_get, _fd_close, _fd_read, _fd_seek, _fd_write ];
+var proxiedFunctionTable = [ _proc_exit, exitOnMainThread, pthreadCreateProxied, ___syscall_fcntl64, ___syscall_fstat64, ___syscall_getdents64, ___syscall_ioctl, ___syscall_lstat64, ___syscall_mkdirat, ___syscall_newfstatat, ___syscall_openat, ___syscall_renameat, ___syscall_rmdir, ___syscall_stat64, ___syscall_symlink, ___syscall_unlinkat, _emscripten_get_device_pixel_ratio, _emscripten_get_element_css_size, setCanvasElementSizeMainThread, _environ_get, _environ_sizes_get, _fd_close, _fd_read, _fd_seek, _fd_write ];
 
 var wasmImports = {
  /** @export */ __assert_fail: ___assert_fail,
@@ -5804,6 +5988,7 @@ var wasmImports = {
  /** @export */ __syscall_newfstatat: ___syscall_newfstatat,
  /** @export */ __syscall_openat: ___syscall_openat,
  /** @export */ __syscall_renameat: ___syscall_renameat,
+ /** @export */ __syscall_rmdir: ___syscall_rmdir,
  /** @export */ __syscall_stat64: ___syscall_stat64,
  /** @export */ __syscall_symlink: ___syscall_symlink,
  /** @export */ __syscall_unlinkat: ___syscall_unlinkat,
@@ -5840,6 +6025,12 @@ var wasmImports = {
  /** @export */ fd_read: _fd_read,
  /** @export */ fd_seek: _fd_seek,
  /** @export */ fd_write: _fd_write,
+ /** @export */ glBindVertexArrayOES: _glBindVertexArrayOES,
+ /** @export */ glBufferSubData: _glBufferSubData,
+ /** @export */ glDeleteVertexArraysOES: _glDeleteVertexArraysOES,
+ /** @export */ glGenVertexArraysOES: _glGenVertexArraysOES,
+ /** @export */ glGetIntegerv: _glGetIntegerv,
+ /** @export */ glIsVertexArrayOES: _glIsVertexArrayOES,
  /** @export */ invoke_ii: invoke_ii,
  /** @export */ invoke_v: invoke_v,
  /** @export */ invoke_vi: invoke_vi,
