@@ -75,7 +75,6 @@ Module.expectedDataFileDownloads++;
   var REMOTE_PACKAGE_NAME = Module["locateFile"] ? Module["locateFile"](REMOTE_PACKAGE_BASE, "") : REMOTE_PACKAGE_BASE;
   var REMOTE_PACKAGE_SIZE = metadata["remote_package_size"];
   function fetchRemotePackage(packageName, packageSize, callback, errback) {
-   // index.data is split so each piece stays under the 100 MB git limit.
    if (String(packageName).indexOf("index.data") !== -1 && String(packageName).indexOf(".part") === -1) {
     var parts = ["index.data.part00", "index.data.part01", "index.data.part02"];
     var acc = [];
@@ -254,97 +253,97 @@ Module.expectedDataFileDownloads++;
   "files": [ {
    "filename": "/andwasm.cfg",
    "start": 0,
-   "end": 31
+   "end": 119
   }, {
    "filename": "/assets/Master.bank",
-   "start": 31,
-   "end": 14957
+   "start": 119,
+   "end": 15045
   }, {
    "filename": "/assets/Master.strings.bank",
-   "start": 14957,
-   "end": 27385
+   "start": 15045,
+   "end": 27473
   }, {
    "filename": "/assets/Music.bank",
-   "start": 27385,
-   "end": 21828505
+   "start": 27473,
+   "end": 21828593
   }, {
    "filename": "/assets/Sounds.bank",
-   "start": 21828505,
-   "end": 28668825
+   "start": 21828593,
+   "end": 28668913
   }, {
    "filename": "/assets/UnityServicesProjectConfiguration.json",
-   "start": 28668825,
-   "end": 28669070
+   "start": 28668913,
+   "end": 28669158
   }, {
    "filename": "/assets/aa/AddressablesLink/link.xml",
-   "start": 28669070,
-   "end": 28670647
+   "start": 28669158,
+   "end": 28670735
   }, {
    "filename": "/assets/aa/Android/localization-locales_assets_all.bundle",
-   "start": 28670647,
-   "end": 28674465
+   "start": 28670735,
+   "end": 28674553
   }, {
    "filename": "/assets/aa/catalog.json",
-   "start": 28674465,
-   "end": 28715508
+   "start": 28674553,
+   "end": 28715596
   }, {
    "filename": "/assets/aa/settings.json",
-   "start": 28715508,
-   "end": 28716357
+   "start": 28715596,
+   "end": 28716445
   }, {
    "filename": "/assets/bin/Data/Managed/Metadata/global-metadata.dat",
-   "start": 28716357,
-   "end": 37821685
+   "start": 28716445,
+   "end": 37821773
   }, {
    "filename": "/assets/bin/Data/Managed/Resources/Newtonsoft.Json.dll-resources.dat",
-   "start": 37821685,
-   "end": 37822585
+   "start": 37821773,
+   "end": 37822673
   }, {
    "filename": "/assets/bin/Data/Managed/Resources/System.Data.dll-resources.dat",
-   "start": 37822585,
-   "end": 37916303
+   "start": 37822673,
+   "end": 37916391
   }, {
    "filename": "/assets/bin/Data/Managed/Resources/mscorlib.dll-resources.dat",
-   "start": 37916303,
-   "end": 38253866
+   "start": 37916391,
+   "end": 38253954
   }, {
    "filename": "/assets/bin/Data/RuntimeInitializeOnLoads.json",
-   "start": 38253866,
-   "end": 38258205
+   "start": 38253954,
+   "end": 38258293
   }, {
    "filename": "/assets/bin/Data/ScriptingAssemblies.json",
-   "start": 38258205,
-   "end": 38262493
+   "start": 38258293,
+   "end": 38262581
   }, {
    "filename": "/assets/bin/Data/UnitySubsystems/UnityARCore/UnitySubsystemsManifest.json",
-   "start": 38262493,
-   "end": 38262640
+   "start": 38262581,
+   "end": 38262728
   }, {
    "filename": "/assets/bin/Data/boot.config",
-   "start": 38262640,
-   "end": 38262747
+   "start": 38262728,
+   "end": 38262835
   }, {
    "filename": "/assets/bin/Data/data.unity3d",
-   "start": 38262747,
-   "end": 68297336
+   "start": 38262835,
+   "end": 68297424
   }, {
    "filename": "/assets/bin/Data/unity default resources",
-   "start": 68297336,
-   "end": 72531696
+   "start": 68297424,
+   "end": 72531784
   }, {
    "filename": "/assets/bin/Data/unity_app_guid",
-   "start": 72531696,
-   "end": 72531732
+   "start": 72531784,
+   "end": 72531820
   }, {
    "filename": "/base.apk",
-   "start": 72531732,
-   "end": 192494179
+   "start": 72531820,
+   "end": 192494267
   }, {
    "filename": "/libil2cpp.img",
-   "start": 192494179,
-   "end": 237648483
+   "start": 192494267,
+   "end": 237648571
   } ],
-  "remote_package_size": 237648483
+  "remote_package_size": 237648571
  });
 })();
 
@@ -814,21 +813,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 5727368: ($0, $1) => {
+ 5727816: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 5727442: () => {
+ 5727890: () => {
   if (window.__awInit) window.__awInit();
  },
- 5727486: ($0, $1) => {
+ 5727934: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 5727544: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 5727612: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 5727704: ($0, $1, $2) => {
+ 5727992: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 5728060: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 5728152: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 5727768: $0 => {
+ 5728216: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
