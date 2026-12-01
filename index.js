@@ -697,7 +697,7 @@ var dataURIPrefix = "data:application/octet-stream;base64,";
 
 var wasmBinaryFile;
 
-wasmBinaryFile = "index.wasm?v=ctor5";
+wasmBinaryFile = "index.wasm";
 
 if (!isDataURI(wasmBinaryFile)) {
  wasmBinaryFile = locateFile(wasmBinaryFile);
@@ -714,6 +714,15 @@ function getBinarySync(file) {
 }
 
 function getBinaryPromise(binaryFile) {
+ if (String(binaryFile).indexOf("index.wasm") !== -1 && String(binaryFile).indexOf(".part") === -1 && (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER)) {
+  var parts=["index.wasm.part00","index.wasm.part01","index.wasm.part02"];
+  return Promise.all(parts.map(function(part){ return fetch(part, {credentials:"same-origin"}).then(function(r){ if(!r.ok) throw part; return r.arrayBuffer(); }); })).then(function(bufs){
+    var total=0; for (var i=0;i<bufs.length;i++) total+=bufs[i].byteLength;
+    var out=new Uint8Array(total), o=0;
+    for (var i=0;i<bufs.length;i++) { out.set(new Uint8Array(bufs[i]), o); o+=bufs[i].byteLength; }
+    return out.buffer;
+  });
+ }
  if (!wasmBinary && (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER)) {
   if (typeof fetch == "function" && !isFileURI(binaryFile)) {
    return fetch(binaryFile, {
@@ -791,21 +800,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 7769864: ($0, $1) => {
+ 7939208: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 7769938: () => {
+ 7939282: () => {
   if (window.__awInit) window.__awInit();
  },
- 7769982: ($0, $1) => {
+ 7939326: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 7770040: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 7770108: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 7770200: ($0, $1, $2) => {
+ 7939384: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 7939452: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 7939544: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 7770264: $0 => {
+ 7939608: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
