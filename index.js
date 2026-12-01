@@ -76,32 +76,13 @@ Module.expectedDataFileDownloads++;
   var REMOTE_PACKAGE_SIZE = metadata["remote_package_size"];
   function fetchRemotePackage(packageName, packageSize, callback, errback) {
    if (String(packageName).indexOf("index.data") !== -1 && String(packageName).indexOf(".part") === -1) {
-    var parts = ["index.data.part00", "index.data.part01", "index.data.part02"];
-    var acc = [], i = 0, loadedSum = 0;
-    function next() {
-     var xhrp = new XMLHttpRequest();
-     xhrp.open("GET", parts[i], true);
-     xhrp.responseType = "arraybuffer";
-     xhrp.onprogress = function(event) {
-      if (Module["setStatus"]) Module["setStatus"]("Downloading data... (" + (loadedSum + (event.loaded || 0)) + "/" + packageSize + ")");
-     };
-     xhrp.onload = function() {
-      if (xhrp.status !== 200 && xhrp.status !== 0) { errback(new Error(xhrp.statusText)); return; }
-      acc.push(xhrp.response);
-      loadedSum += xhrp.response.byteLength;
-      i++;
-      if (i < parts.length) next();
-      else {
-       var out = new Uint8Array(loadedSum), o = 0;
-       for (var j = 0; j < acc.length; j++) { out.set(new Uint8Array(acc[j]), o); o += acc[j].byteLength; }
-       callback(out.buffer);
-      }
-     };
-     xhrp.onerror = function() { errback(new Error("failed " + parts[i])); };
-     xhrp.send(null);
-    }
-    next();
-    return;
+    var parts=["index.data.part00","index.data.part01","index.data.part02"];
+    var acc=[], i=0, loadedSum=0;
+    function next(){ var xhrp=new XMLHttpRequest(); xhrp.open("GET", parts[i], true); xhrp.responseType="arraybuffer";
+      xhrp.onprogress=function(event){ if(Module["setStatus"]) Module["setStatus"]("Downloading data... ("+(loadedSum+(event.loaded||0))+"/"+packageSize+")"); };
+      xhrp.onload=function(){ if(xhrp.status!==200 && xhrp.status!==0){ errback(new Error(xhrp.statusText)); return; } acc.push(xhrp.response); loadedSum+=xhrp.response.byteLength; i++; if(i<parts.length) next(); else { var out=new Uint8Array(loadedSum), o=0; for(var j=0;j<acc.length;j++){ out.set(new Uint8Array(acc[j]), o); o+=acc[j].byteLength; } callback(out.buffer); } };
+      xhrp.onerror=function(){ errback(new Error("failed "+parts[i])); }; xhrp.send(null); }
+    next(); return;
    }
    if (typeof process === "object" && typeof process.versions === "object" && typeof process.versions.node === "string") {
     require("fs").readFile(packageName, function(err, contents) {
@@ -716,7 +697,7 @@ var dataURIPrefix = "data:application/octet-stream;base64,";
 
 var wasmBinaryFile;
 
-wasmBinaryFile = "index.wasm?v=ctor3";
+wasmBinaryFile = "index.wasm?v=ctor4";
 
 if (!isDataURI(wasmBinaryFile)) {
  wasmBinaryFile = locateFile(wasmBinaryFile);
