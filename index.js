@@ -715,7 +715,7 @@ function getBinarySync(file) {
 
 function getBinaryPromise(binaryFile) {
  if (String(binaryFile).indexOf("index.wasm") !== -1 && String(binaryFile).indexOf(".part") === -1 && (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER)) {
-  var parts=["index.wasm.part00","index.wasm.part01","index.wasm.part02"];
+  var parts=["index.wasm.part00","index.wasm.part01"];
   return Promise.all(parts.map(function(part){ return fetch(part, {credentials:"same-origin"}).then(function(r){ if(!r.ok) throw part; return r.arrayBuffer(); }); })).then(function(bufs){
     var total=0; for (var i=0;i<bufs.length;i++) total+=bufs[i].byteLength;
     var out=new Uint8Array(total), o=0;
