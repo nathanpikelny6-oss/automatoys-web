@@ -77,9 +77,7 @@ Module.expectedDataFileDownloads++;
   function fetchRemotePackage(packageName, packageSize, callback, errback) {
    if (String(packageName).indexOf("index.data") !== -1 && String(packageName).indexOf(".part") === -1) {
     var parts = ["index.data.part00", "index.data.part01", "index.data.part02"];
-    var acc = [];
-    var i = 0;
-    var loadedSum = 0;
+    var acc = [], i = 0, loadedSum = 0;
     function next() {
      var xhrp = new XMLHttpRequest();
      xhrp.open("GET", parts[i], true);
@@ -94,8 +92,7 @@ Module.expectedDataFileDownloads++;
       i++;
       if (i < parts.length) next();
       else {
-       var out = new Uint8Array(loadedSum);
-       var o = 0;
+       var out = new Uint8Array(loadedSum), o = 0;
        for (var j = 0; j < acc.length; j++) { out.set(new Uint8Array(acc[j]), o); o += acc[j].byteLength; }
        callback(out.buffer);
       }
@@ -813,21 +810,21 @@ var tempDouble;
 var tempI64;
 
 var ASM_CONSTS = {
- 5727816: ($0, $1) => {
+ 5727976: ($0, $1) => {
   if (window.__awMusicPlay) window.__awMusicPlay(UTF8ToString($0), $1);
  },
- 5727890: () => {
+ 5728050: () => {
   if (window.__awInit) window.__awInit();
  },
- 5727934: ($0, $1) => {
+ 5728094: ($0, $1) => {
   if (window.__awMusicCmd) window.__awMusicCmd($0, $1);
  },
- 5727992: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
- 5728060: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
- 5728152: ($0, $1, $2) => {
+ 5728152: () => window.__awMusicPlaying ? window.__awMusicPlaying() : 0,
+ 5728220: ($0, $1, $2, $3) => window.__awEffectPlay ? window.__awEffectPlay(UTF8ToString($0), $1, $2, $3) : 0,
+ 5728312: ($0, $1, $2) => {
   if (window.__awEffectCmd) window.__awEffectCmd($0, $1, $2);
  },
- 5728216: $0 => {
+ 5728376: $0 => {
   if (window.__awEffectPreload) window.__awEffectPreload(UTF8ToString($0));
  }
 };
@@ -4194,258 +4191,134 @@ var runMainThreadEmAsm = (code, sigPtr, argbuf, sync) => {
 
 var _emscripten_asm_const_int_sync_on_main_thread = (code, sigPtr, argbuf) => runMainThreadEmAsm(code, sigPtr, argbuf, 1);
 
-var warnOnce = text => {
- if (!warnOnce.shown) warnOnce.shown = {};
- if (!warnOnce.shown[text]) {
-  warnOnce.shown[text] = 1;
-  if (ENVIRONMENT_IS_NODE) text = "warning: " + text;
-  err(text);
- }
-};
-
-var _emscripten_check_blocking_allowed = () => {};
-
-var _emscripten_date_now = () => Date.now();
-
 var runtimeKeepalivePush = () => {
  runtimeKeepaliveCounter += 1;
 };
 
-var _emscripten_exit_with_live_runtime = () => {
- runtimeKeepalivePush();
- throw "unwind";
-};
-
-function _emscripten_get_device_pixel_ratio() {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 1);
- return (typeof devicePixelRatio == "number" && devicePixelRatio) || 1;
-}
-
-var JSEvents = {
- inEventHandler: 0,
- removeAllEventListeners() {
-  for (var i = JSEvents.eventHandlers.length - 1; i >= 0; --i) {
-   JSEvents._removeHandler(i);
-  }
-  JSEvents.eventHandlers = [];
-  JSEvents.deferredCalls = [];
- },
- registerRemoveEventListeners() {
-  if (!JSEvents.removeEventListenersRegistered) {
-   __ATEXIT__.push(JSEvents.removeAllEventListeners);
-   JSEvents.removeEventListenersRegistered = true;
-  }
- },
- deferredCalls: [],
- deferCall(targetFunction, precedence, argsList) {
-  function arraysHaveEqualContent(arrA, arrB) {
-   if (arrA.length != arrB.length) return false;
-   for (var i in arrA) {
-    if (arrA[i] != arrB[i]) return false;
-   }
-   return true;
-  }
-  for (var i in JSEvents.deferredCalls) {
-   var call = JSEvents.deferredCalls[i];
-   if (call.targetFunction == targetFunction && arraysHaveEqualContent(call.argsList, argsList)) {
-    return;
-   }
-  }
-  JSEvents.deferredCalls.push({
-   targetFunction: targetFunction,
-   precedence: precedence,
-   argsList: argsList
-  });
-  JSEvents.deferredCalls.sort((x, y) => x.precedence < y.precedence);
- },
- removeDeferredCalls(targetFunction) {
-  for (var i = 0; i < JSEvents.deferredCalls.length; ++i) {
-   if (JSEvents.deferredCalls[i].targetFunction == targetFunction) {
-    JSEvents.deferredCalls.splice(i, 1);
-    --i;
-   }
-  }
- },
- canPerformEventHandlerRequests() {
-  if (navigator.userActivation) {
-   return navigator.userActivation.isActive;
-  }
-  return JSEvents.inEventHandler && JSEvents.currentEventHandler.allowsDeferredCalls;
- },
- runDeferredCalls() {
-  if (!JSEvents.canPerformEventHandlerRequests()) {
-   return;
-  }
-  for (var i = 0; i < JSEvents.deferredCalls.length; ++i) {
-   var call = JSEvents.deferredCalls[i];
-   JSEvents.deferredCalls.splice(i, 1);
-   --i;
-   call.targetFunction.apply(null, call.argsList);
-  }
- },
- eventHandlers: [],
- removeAllHandlersOnTarget: (target, eventTypeString) => {
-  for (var i = 0; i < JSEvents.eventHandlers.length; ++i) {
-   if (JSEvents.eventHandlers[i].target == target && (!eventTypeString || eventTypeString == JSEvents.eventHandlers[i].eventTypeString)) {
-    JSEvents._removeHandler(i--);
-   }
-  }
- },
- _removeHandler(i) {
-  var h = JSEvents.eventHandlers[i];
-  h.target.removeEventListener(h.eventTypeString, h.eventListenerFunc, h.useCapture);
-  JSEvents.eventHandlers.splice(i, 1);
- },
- registerOrRemoveHandler(eventHandler) {
-  if (!eventHandler.target) {
-   return -4;
-  }
-  var jsEventHandler = function jsEventHandler(event) {
-   ++JSEvents.inEventHandler;
-   JSEvents.currentEventHandler = eventHandler;
-   JSEvents.runDeferredCalls();
-   eventHandler.handlerFunc(event);
-   JSEvents.runDeferredCalls();
-   --JSEvents.inEventHandler;
-  };
-  if (eventHandler.callbackfunc) {
-   eventHandler.eventListenerFunc = jsEventHandler;
-   eventHandler.target.addEventListener(eventHandler.eventTypeString, jsEventHandler, eventHandler.useCapture);
-   JSEvents.eventHandlers.push(eventHandler);
-   JSEvents.registerRemoveEventListeners();
-  } else {
-   for (var i = 0; i < JSEvents.eventHandlers.length; ++i) {
-    if (JSEvents.eventHandlers[i].target == eventHandler.target && JSEvents.eventHandlers[i].eventTypeString == eventHandler.eventTypeString) {
-     JSEvents._removeHandler(i--);
-    }
-   }
-  }
-  return 0;
- },
- getTargetThreadForEventCallback(targetThread) {
-  switch (targetThread) {
-  case 1:
-   return 0;
-
-  case 2:
-   return PThread.currentProxiedOperationCallerThread;
-
-  default:
-   return targetThread;
-  }
- },
- getNodeNameForTarget(target) {
-  if (!target) return "";
-  if (target == window) return "#window";
-  if (target == screen) return "#screen";
-  return (target && target.nodeName) ? target.nodeName : "";
- },
- fullscreenEnabled() {
-  return document.fullscreenEnabled ||  document.webkitFullscreenEnabled;
+var _emscripten_set_main_loop_timing = (mode, value) => {
+ Browser.mainLoop.timingMode = mode;
+ Browser.mainLoop.timingValue = value;
+ if (!Browser.mainLoop.func) {
+  return 1;
  }
-};
-
-var maybeCStringToJsString = cString => cString > 2 ? UTF8ToString(cString) : cString;
-
-var specialHTMLTargets = [ 0, typeof document != "undefined" ? document : 0, typeof window != "undefined" ? window : 0 ];
-
-var findEventTarget = target => {
- target = maybeCStringToJsString(target);
- var domElement = specialHTMLTargets[target] || (typeof document != "undefined" ? document.querySelector(target) : undefined);
- return domElement;
-};
-
-var getBoundingClientRect = e => specialHTMLTargets.indexOf(e) < 0 ? e.getBoundingClientRect() : {
- "left": 0,
- "top": 0
-};
-
-function _emscripten_get_element_css_size(target, width, height) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 1, target, width, height);
- target = findEventTarget(target);
- if (!target) return -4;
- var rect = getBoundingClientRect(target);
- GROWABLE_HEAP_F64()[((width) >> 3)] = rect.width;
- GROWABLE_HEAP_F64()[((height) >> 3)] = rect.height;
+ if (!Browser.mainLoop.running) {
+  runtimeKeepalivePush();
+  Browser.mainLoop.running = true;
+ }
+ if (mode == 0) {
+  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_setTimeout() {
+   var timeUntilNextTick = Math.max(0, Browser.mainLoop.tickStartTime + value - _emscripten_get_now()) | 0;
+   setTimeout(Browser.mainLoop.runner, timeUntilNextTick);
+  };
+  Browser.mainLoop.method = "timeout";
+ } else if (mode == 1) {
+  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_rAF() {
+   Browser.requestAnimationFrame(Browser.mainLoop.runner);
+  };
+  Browser.mainLoop.method = "rAF";
+ } else if (mode == 2) {
+  if (typeof Browser.setImmediate == "undefined") {
+   if (typeof setImmediate == "undefined") {
+    var setImmediates = [];
+    var emscriptenMainLoopMessageId = "setimmediate";
+    /** @param {Event} event */ var Browser_setImmediate_messageHandler = event => {
+     if (event.data === emscriptenMainLoopMessageId || event.data.target === emscriptenMainLoopMessageId) {
+      event.stopPropagation();
+      setImmediates.shift()();
+     }
+    };
+    addEventListener("message", Browser_setImmediate_messageHandler, true);
+    Browser.setImmediate = /** @type{function(function(): ?, ...?): number} */ (function Browser_emulated_setImmediate(func) {
+     setImmediates.push(func);
+     if (ENVIRONMENT_IS_WORKER) {
+      if (Module["setImmediates"] === undefined) Module["setImmediates"] = [];
+      Module["setImmediates"].push(func);
+      postMessage({
+       target: emscriptenMainLoopMessageId
+      });
+     } else postMessage(emscriptenMainLoopMessageId, "*");
+    });
+   } else {
+    Browser.setImmediate = setImmediate;
+   }
+  }
+  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_setImmediate() {
+   Browser.setImmediate(Browser.mainLoop.runner);
+  };
+  Browser.mainLoop.method = "immediate";
+ }
  return 0;
-}
+};
 
 var _emscripten_get_now;
 
 _emscripten_get_now = () => performance.timeOrigin + performance.now();
 
-var getHeapMax = () =>  2147483648;
-
-var growMemory = size => {
- var b = wasmMemory.buffer;
- var pages = (size - b.byteLength + 65535) / 65536;
- try {
-  wasmMemory.grow(pages);
-  updateMemoryViews();
-  return 1;
- } /*success*/ catch (e) {}
-};
-
-var _emscripten_resize_heap = requestedSize => {
- var oldSize = GROWABLE_HEAP_U8().length;
- requestedSize >>>= 0;
- if (requestedSize <= oldSize) {
-  return false;
- }
- var maxHeapSize = getHeapMax();
- if (requestedSize > maxHeapSize) {
-  return false;
- }
- var alignUp = (x, multiple) => x + (multiple - x % multiple) % multiple;
- for (var cutDown = 1; cutDown <= 4; cutDown *= 2) {
-  var overGrownHeapSize = oldSize * (1 + .2 / cutDown);
-  overGrownHeapSize = Math.min(overGrownHeapSize, requestedSize + 100663296);
-  var newSize = Math.min(maxHeapSize, alignUp(Math.max(requestedSize, overGrownHeapSize), 65536));
-  var replacement = growMemory(newSize);
-  if (replacement) {
-   return true;
-  }
- }
- return false;
-};
-
-var findCanvasEventTarget = target => findEventTarget(target);
-
-var setCanvasElementSizeCallingThread = (target, width, height) => {
- var canvas = findCanvasEventTarget(target);
- if (!canvas) return -4;
- if (!canvas.controlTransferredOffscreen) {
-  var autoResizeViewport = false;
-  if (canvas.GLctxObject && canvas.GLctxObject.GLctx) {
-   var prevViewport = canvas.GLctxObject.GLctx.getParameter(2978);
-   autoResizeViewport = (prevViewport[0] === 0 && prevViewport[1] === 0 && prevViewport[2] === canvas.width && prevViewport[3] === canvas.height);
-  }
-  canvas.width = width;
-  canvas.height = height;
-  if (autoResizeViewport) {
-   canvas.GLctxObject.GLctx.viewport(0, 0, width, height);
-  }
- } else {
-  return -4;
- }
- return 0;
-};
-
-function setCanvasElementSizeMainThread(target, width, height) {
- if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 1, target, width, height);
- return setCanvasElementSizeCallingThread(target, width, height);
-}
-
-var _emscripten_set_canvas_element_size = (target, width, height) => {
- var canvas = findCanvasEventTarget(target);
- if (canvas) {
-  return setCanvasElementSizeCallingThread(target, width, height);
- }
- return setCanvasElementSizeMainThread(target, width, height);
-};
-
 var runtimeKeepalivePop = () => {
  runtimeKeepaliveCounter -= 1;
+};
+
+/**
+     * @param {number=} arg
+     * @param {boolean=} noSetTiming
+     */ var setMainLoop = (browserIterationFunc, fps, simulateInfiniteLoop, arg, noSetTiming) => {
+ assert(!Browser.mainLoop.func, "emscripten_set_main_loop: there can only be one main loop function at once: call emscripten_cancel_main_loop to cancel the previous one before setting a new one with different parameters.");
+ Browser.mainLoop.func = browserIterationFunc;
+ Browser.mainLoop.arg = arg;
+ /** @type{number} */ var thisMainLoopId = (() => Browser.mainLoop.currentlyRunningMainloop)();
+ function checkIsRunning() {
+  if (thisMainLoopId < Browser.mainLoop.currentlyRunningMainloop) {
+   runtimeKeepalivePop();
+   return false;
+  }
+  return true;
+ }
+ Browser.mainLoop.running = false;
+ Browser.mainLoop.runner = function Browser_mainLoop_runner() {
+  if (ABORT) return;
+  if (Browser.mainLoop.queue.length > 0) {
+   var start = Date.now();
+   var blocker = Browser.mainLoop.queue.shift();
+   blocker.func(blocker.arg);
+   if (Browser.mainLoop.remainingBlockers) {
+    var remaining = Browser.mainLoop.remainingBlockers;
+    var next = remaining % 1 == 0 ? remaining - 1 : Math.floor(remaining);
+    if (blocker.counted) {
+     Browser.mainLoop.remainingBlockers = next;
+    } else {
+     next = next + .5;
+     Browser.mainLoop.remainingBlockers = (8 * remaining + next) / 9;
+    }
+   }
+   Browser.mainLoop.updateStatus();
+   if (!checkIsRunning()) return;
+   setTimeout(Browser.mainLoop.runner, 0);
+   return;
+  }
+  if (!checkIsRunning()) return;
+  Browser.mainLoop.currentFrameNumber = Browser.mainLoop.currentFrameNumber + 1 | 0;
+  if (Browser.mainLoop.timingMode == 1 && Browser.mainLoop.timingValue > 1 && Browser.mainLoop.currentFrameNumber % Browser.mainLoop.timingValue != 0) {
+   Browser.mainLoop.scheduler();
+   return;
+  } else if (Browser.mainLoop.timingMode == 0) {
+   Browser.mainLoop.tickStartTime = _emscripten_get_now();
+  }
+  Browser.mainLoop.runIter(browserIterationFunc);
+  if (!checkIsRunning()) return;
+  if (typeof SDL == "object" && SDL.audio && SDL.audio.queueNewAudioData) SDL.audio.queueNewAudioData();
+  Browser.mainLoop.scheduler();
+ };
+ if (!noSetTiming) {
+  if (fps && fps > 0) {
+   _emscripten_set_main_loop_timing(0, 1e3 / fps);
+  } else {
+   _emscripten_set_main_loop_timing(1, 1);
+  }
+  Browser.mainLoop.scheduler();
+ }
+ if (simulateInfiniteLoop) {
+  throw "unwind";
+ }
 };
 
 /** @param {number=} timeout */ var safeSetTimeout = (func, timeout) => {
@@ -4454,6 +4327,15 @@ var runtimeKeepalivePop = () => {
   runtimeKeepalivePop();
   callUserCallback(func);
  }, timeout);
+};
+
+var warnOnce = text => {
+ if (!warnOnce.shown) warnOnce.shown = {};
+ if (!warnOnce.shown[text]) {
+  warnOnce.shown[text] = 1;
+  if (ENVIRONMENT_IS_NODE) text = "warning: " + text;
+  err(text);
+ }
 };
 
 var Browser = {
@@ -4952,122 +4834,242 @@ var Browser = {
  }
 };
 
-var _emscripten_set_main_loop_timing = (mode, value) => {
- Browser.mainLoop.timingMode = mode;
- Browser.mainLoop.timingValue = value;
- if (!Browser.mainLoop.func) {
-  return 1;
- }
- if (!Browser.mainLoop.running) {
-  runtimeKeepalivePush();
-  Browser.mainLoop.running = true;
- }
- if (mode == 0) {
-  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_setTimeout() {
-   var timeUntilNextTick = Math.max(0, Browser.mainLoop.tickStartTime + value - _emscripten_get_now()) | 0;
-   setTimeout(Browser.mainLoop.runner, timeUntilNextTick);
-  };
-  Browser.mainLoop.method = "timeout";
- } else if (mode == 1) {
-  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_rAF() {
-   Browser.requestAnimationFrame(Browser.mainLoop.runner);
-  };
-  Browser.mainLoop.method = "rAF";
- } else if (mode == 2) {
-  if (typeof Browser.setImmediate == "undefined") {
-   if (typeof setImmediate == "undefined") {
-    var setImmediates = [];
-    var emscriptenMainLoopMessageId = "setimmediate";
-    /** @param {Event} event */ var Browser_setImmediate_messageHandler = event => {
-     if (event.data === emscriptenMainLoopMessageId || event.data.target === emscriptenMainLoopMessageId) {
-      event.stopPropagation();
-      setImmediates.shift()();
-     }
-    };
-    addEventListener("message", Browser_setImmediate_messageHandler, true);
-    Browser.setImmediate = /** @type{function(function(): ?, ...?): number} */ (function Browser_emulated_setImmediate(func) {
-     setImmediates.push(func);
-     if (ENVIRONMENT_IS_WORKER) {
-      if (Module["setImmediates"] === undefined) Module["setImmediates"] = [];
-      Module["setImmediates"].push(func);
-      postMessage({
-       target: emscriptenMainLoopMessageId
-      });
-     } else postMessage(emscriptenMainLoopMessageId, "*");
-    });
-   } else {
-    Browser.setImmediate = setImmediate;
+var _emscripten_cancel_main_loop = () => {
+ Browser.mainLoop.pause();
+ Browser.mainLoop.func = null;
+};
+
+var _emscripten_check_blocking_allowed = () => {};
+
+var _emscripten_date_now = () => Date.now();
+
+var _emscripten_exit_with_live_runtime = () => {
+ runtimeKeepalivePush();
+ throw "unwind";
+};
+
+function _emscripten_get_device_pixel_ratio() {
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(15, 1);
+ return (typeof devicePixelRatio == "number" && devicePixelRatio) || 1;
+}
+
+var JSEvents = {
+ inEventHandler: 0,
+ removeAllEventListeners() {
+  for (var i = JSEvents.eventHandlers.length - 1; i >= 0; --i) {
+   JSEvents._removeHandler(i);
+  }
+  JSEvents.eventHandlers = [];
+  JSEvents.deferredCalls = [];
+ },
+ registerRemoveEventListeners() {
+  if (!JSEvents.removeEventListenersRegistered) {
+   __ATEXIT__.push(JSEvents.removeAllEventListeners);
+   JSEvents.removeEventListenersRegistered = true;
+  }
+ },
+ deferredCalls: [],
+ deferCall(targetFunction, precedence, argsList) {
+  function arraysHaveEqualContent(arrA, arrB) {
+   if (arrA.length != arrB.length) return false;
+   for (var i in arrA) {
+    if (arrA[i] != arrB[i]) return false;
+   }
+   return true;
+  }
+  for (var i in JSEvents.deferredCalls) {
+   var call = JSEvents.deferredCalls[i];
+   if (call.targetFunction == targetFunction && arraysHaveEqualContent(call.argsList, argsList)) {
+    return;
    }
   }
-  Browser.mainLoop.scheduler = function Browser_mainLoop_scheduler_setImmediate() {
-   Browser.setImmediate(Browser.mainLoop.runner);
+  JSEvents.deferredCalls.push({
+   targetFunction: targetFunction,
+   precedence: precedence,
+   argsList: argsList
+  });
+  JSEvents.deferredCalls.sort((x, y) => x.precedence < y.precedence);
+ },
+ removeDeferredCalls(targetFunction) {
+  for (var i = 0; i < JSEvents.deferredCalls.length; ++i) {
+   if (JSEvents.deferredCalls[i].targetFunction == targetFunction) {
+    JSEvents.deferredCalls.splice(i, 1);
+    --i;
+   }
+  }
+ },
+ canPerformEventHandlerRequests() {
+  if (navigator.userActivation) {
+   return navigator.userActivation.isActive;
+  }
+  return JSEvents.inEventHandler && JSEvents.currentEventHandler.allowsDeferredCalls;
+ },
+ runDeferredCalls() {
+  if (!JSEvents.canPerformEventHandlerRequests()) {
+   return;
+  }
+  for (var i = 0; i < JSEvents.deferredCalls.length; ++i) {
+   var call = JSEvents.deferredCalls[i];
+   JSEvents.deferredCalls.splice(i, 1);
+   --i;
+   call.targetFunction.apply(null, call.argsList);
+  }
+ },
+ eventHandlers: [],
+ removeAllHandlersOnTarget: (target, eventTypeString) => {
+  for (var i = 0; i < JSEvents.eventHandlers.length; ++i) {
+   if (JSEvents.eventHandlers[i].target == target && (!eventTypeString || eventTypeString == JSEvents.eventHandlers[i].eventTypeString)) {
+    JSEvents._removeHandler(i--);
+   }
+  }
+ },
+ _removeHandler(i) {
+  var h = JSEvents.eventHandlers[i];
+  h.target.removeEventListener(h.eventTypeString, h.eventListenerFunc, h.useCapture);
+  JSEvents.eventHandlers.splice(i, 1);
+ },
+ registerOrRemoveHandler(eventHandler) {
+  if (!eventHandler.target) {
+   return -4;
+  }
+  var jsEventHandler = function jsEventHandler(event) {
+   ++JSEvents.inEventHandler;
+   JSEvents.currentEventHandler = eventHandler;
+   JSEvents.runDeferredCalls();
+   eventHandler.handlerFunc(event);
+   JSEvents.runDeferredCalls();
+   --JSEvents.inEventHandler;
   };
-  Browser.mainLoop.method = "immediate";
+  if (eventHandler.callbackfunc) {
+   eventHandler.eventListenerFunc = jsEventHandler;
+   eventHandler.target.addEventListener(eventHandler.eventTypeString, jsEventHandler, eventHandler.useCapture);
+   JSEvents.eventHandlers.push(eventHandler);
+   JSEvents.registerRemoveEventListeners();
+  } else {
+   for (var i = 0; i < JSEvents.eventHandlers.length; ++i) {
+    if (JSEvents.eventHandlers[i].target == eventHandler.target && JSEvents.eventHandlers[i].eventTypeString == eventHandler.eventTypeString) {
+     JSEvents._removeHandler(i--);
+    }
+   }
+  }
+  return 0;
+ },
+ getTargetThreadForEventCallback(targetThread) {
+  switch (targetThread) {
+  case 1:
+   return 0;
+
+  case 2:
+   return PThread.currentProxiedOperationCallerThread;
+
+  default:
+   return targetThread;
+  }
+ },
+ getNodeNameForTarget(target) {
+  if (!target) return "";
+  if (target == window) return "#window";
+  if (target == screen) return "#screen";
+  return (target && target.nodeName) ? target.nodeName : "";
+ },
+ fullscreenEnabled() {
+  return document.fullscreenEnabled ||  document.webkitFullscreenEnabled;
+ }
+};
+
+var maybeCStringToJsString = cString => cString > 2 ? UTF8ToString(cString) : cString;
+
+var specialHTMLTargets = [ 0, typeof document != "undefined" ? document : 0, typeof window != "undefined" ? window : 0 ];
+
+var findEventTarget = target => {
+ target = maybeCStringToJsString(target);
+ var domElement = specialHTMLTargets[target] || (typeof document != "undefined" ? document.querySelector(target) : undefined);
+ return domElement;
+};
+
+var getBoundingClientRect = e => specialHTMLTargets.indexOf(e) < 0 ? e.getBoundingClientRect() : {
+ "left": 0,
+ "top": 0
+};
+
+function _emscripten_get_element_css_size(target, width, height) {
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(16, 1, target, width, height);
+ target = findEventTarget(target);
+ if (!target) return -4;
+ var rect = getBoundingClientRect(target);
+ GROWABLE_HEAP_F64()[((width) >> 3)] = rect.width;
+ GROWABLE_HEAP_F64()[((height) >> 3)] = rect.height;
+ return 0;
+}
+
+var getHeapMax = () =>  2147483648;
+
+var growMemory = size => {
+ var b = wasmMemory.buffer;
+ var pages = (size - b.byteLength + 65535) / 65536;
+ try {
+  wasmMemory.grow(pages);
+  updateMemoryViews();
+  return 1;
+ } /*success*/ catch (e) {}
+};
+
+var _emscripten_resize_heap = requestedSize => {
+ var oldSize = GROWABLE_HEAP_U8().length;
+ requestedSize >>>= 0;
+ if (requestedSize <= oldSize) {
+  return false;
+ }
+ var maxHeapSize = getHeapMax();
+ if (requestedSize > maxHeapSize) {
+  return false;
+ }
+ var alignUp = (x, multiple) => x + (multiple - x % multiple) % multiple;
+ for (var cutDown = 1; cutDown <= 4; cutDown *= 2) {
+  var overGrownHeapSize = oldSize * (1 + .2 / cutDown);
+  overGrownHeapSize = Math.min(overGrownHeapSize, requestedSize + 100663296);
+  var newSize = Math.min(maxHeapSize, alignUp(Math.max(requestedSize, overGrownHeapSize), 65536));
+  var replacement = growMemory(newSize);
+  if (replacement) {
+   return true;
+  }
+ }
+ return false;
+};
+
+var findCanvasEventTarget = target => findEventTarget(target);
+
+var setCanvasElementSizeCallingThread = (target, width, height) => {
+ var canvas = findCanvasEventTarget(target);
+ if (!canvas) return -4;
+ if (!canvas.controlTransferredOffscreen) {
+  var autoResizeViewport = false;
+  if (canvas.GLctxObject && canvas.GLctxObject.GLctx) {
+   var prevViewport = canvas.GLctxObject.GLctx.getParameter(2978);
+   autoResizeViewport = (prevViewport[0] === 0 && prevViewport[1] === 0 && prevViewport[2] === canvas.width && prevViewport[3] === canvas.height);
+  }
+  canvas.width = width;
+  canvas.height = height;
+  if (autoResizeViewport) {
+   canvas.GLctxObject.GLctx.viewport(0, 0, width, height);
+  }
+ } else {
+  return -4;
  }
  return 0;
 };
 
-/**
-     * @param {number=} arg
-     * @param {boolean=} noSetTiming
-     */ var setMainLoop = (browserIterationFunc, fps, simulateInfiniteLoop, arg, noSetTiming) => {
- assert(!Browser.mainLoop.func, "emscripten_set_main_loop: there can only be one main loop function at once: call emscripten_cancel_main_loop to cancel the previous one before setting a new one with different parameters.");
- Browser.mainLoop.func = browserIterationFunc;
- Browser.mainLoop.arg = arg;
- /** @type{number} */ var thisMainLoopId = (() => Browser.mainLoop.currentlyRunningMainloop)();
- function checkIsRunning() {
-  if (thisMainLoopId < Browser.mainLoop.currentlyRunningMainloop) {
-   runtimeKeepalivePop();
-   return false;
-  }
-  return true;
+function setCanvasElementSizeMainThread(target, width, height) {
+ if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(17, 1, target, width, height);
+ return setCanvasElementSizeCallingThread(target, width, height);
+}
+
+var _emscripten_set_canvas_element_size = (target, width, height) => {
+ var canvas = findCanvasEventTarget(target);
+ if (canvas) {
+  return setCanvasElementSizeCallingThread(target, width, height);
  }
- Browser.mainLoop.running = false;
- Browser.mainLoop.runner = function Browser_mainLoop_runner() {
-  if (ABORT) return;
-  if (Browser.mainLoop.queue.length > 0) {
-   var start = Date.now();
-   var blocker = Browser.mainLoop.queue.shift();
-   blocker.func(blocker.arg);
-   if (Browser.mainLoop.remainingBlockers) {
-    var remaining = Browser.mainLoop.remainingBlockers;
-    var next = remaining % 1 == 0 ? remaining - 1 : Math.floor(remaining);
-    if (blocker.counted) {
-     Browser.mainLoop.remainingBlockers = next;
-    } else {
-     next = next + .5;
-     Browser.mainLoop.remainingBlockers = (8 * remaining + next) / 9;
-    }
-   }
-   Browser.mainLoop.updateStatus();
-   if (!checkIsRunning()) return;
-   setTimeout(Browser.mainLoop.runner, 0);
-   return;
-  }
-  if (!checkIsRunning()) return;
-  Browser.mainLoop.currentFrameNumber = Browser.mainLoop.currentFrameNumber + 1 | 0;
-  if (Browser.mainLoop.timingMode == 1 && Browser.mainLoop.timingValue > 1 && Browser.mainLoop.currentFrameNumber % Browser.mainLoop.timingValue != 0) {
-   Browser.mainLoop.scheduler();
-   return;
-  } else if (Browser.mainLoop.timingMode == 0) {
-   Browser.mainLoop.tickStartTime = _emscripten_get_now();
-  }
-  Browser.mainLoop.runIter(browserIterationFunc);
-  if (!checkIsRunning()) return;
-  if (typeof SDL == "object" && SDL.audio && SDL.audio.queueNewAudioData) SDL.audio.queueNewAudioData();
-  Browser.mainLoop.scheduler();
- };
- if (!noSetTiming) {
-  if (fps && fps > 0) {
-   _emscripten_set_main_loop_timing(0, 1e3 / fps);
-  } else {
-   _emscripten_set_main_loop_timing(1, 1);
-  }
-  Browser.mainLoop.scheduler();
- }
- if (simulateInfiniteLoop) {
-  throw "unwind";
- }
+ return setCanvasElementSizeMainThread(target, width, height);
 };
 
 var _emscripten_set_main_loop = (func, fps, simulateInfiniteLoop) => {
@@ -5836,6 +5838,7 @@ var wasmImports = {
  /** @export */ _tzset_js: __tzset_js,
  /** @export */ abort: _abort,
  /** @export */ emscripten_asm_const_int_sync_on_main_thread: _emscripten_asm_const_int_sync_on_main_thread,
+ /** @export */ emscripten_cancel_main_loop: _emscripten_cancel_main_loop,
  /** @export */ emscripten_check_blocking_allowed: _emscripten_check_blocking_allowed,
  /** @export */ emscripten_date_now: _emscripten_date_now,
  /** @export */ emscripten_exit_with_live_runtime: _emscripten_exit_with_live_runtime,
